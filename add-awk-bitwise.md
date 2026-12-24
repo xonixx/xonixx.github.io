@@ -29,6 +29,26 @@ Overall this brought me to an even more ambitious idea - to **TODO**. In my lett
 > 
 > ...
 
+## Result
+
+In my later email to Ben I write:
+
+> Hi Ben!
+> 
+> I thought this might be interesting to you.
+> 
+> I've managed to add an int64 data type to GoAWK, it works seamlessly side-by-side with the default float64 representation. On top of that I've added bitwise operators. Had quite some problems with | and >> due to conflicts with the existing AWK syntax.
+> 
+> For a validation I implemented in it one of my favourite bytebeats YOUTUBE-LINK
+> 
+> The branch with my changes https://github.com/xonixx/goawk/tree/int64
+
+Here is the YouTube link I've sent to Ben (please turn down the volume a bit before you click, just in case):
+
+[![Bytebeat with AWK #2](https://img.youtube.com/vi/p2vtvzRQnGA/0.jpg)](https://www.youtube.com/watch?v=p2vtvzRQnGA)
+
+### What is implemented
+
 ## Overview of the field
 
 ## Implementation
