@@ -48,13 +48,78 @@ Here is the YouTube link I've sent to Ben (please turn down the volume a bit bef
 [![Bytebeat with AWK #2](https://img.youtube.com/vi/p2vtvzRQnGA/0.jpg)](https://www.youtube.com/watch?v=p2vtvzRQnGA)
 
 ### What is implemented
+                
+Historically AWK supported only double precision floats as the only numeric data type (`float64`).
+
+In my implementation I add a seamless integration of double precision ints (`int64`) side by side with floats.  
+
+This works in such a way that, roughly, each operation involving at least one float will result in float. Contrary if all operands are ints - the result is int (except for division, more on this later).
+
+#### Bitwise operators
+          
+Binary:
+| Operators    | Operation                |
+|--------------|--------------------------|
+| `&` `&=`     | bit and                  |
+| `\|` `\|=`   | bit or                   |
+| `^` `^=`     | bit xor\*                |
+| `<<` `<<=`   | bit left shift           |
+| `>>` `>>=`   | bit right shift          |
+| `>>>` `>>>=` | bit unsigned right shift |
+
+\* `^` was repurposed from traditional AWK exponentiation for bit xor support. Instead, `**` is left as exponentiation operator. Reused the idea of Gawk here.
+         
+**TODO** right vs unsigned right shift
+
+Unary:
+| Operator | Operation                    |
+|----------|------------------------------|
+| `~`      | bit not (bitwise complement) |
+
+
+Clearly, bitwise operators require int operands. Therefore, floats will convert to ints before invoking the operator.
+ 
+Initially, I tried to make the division operand logic the same, i.e. `floar / int -> float`, `int / float -> float`, `float / float -> float` but **`int / int -> int`**. But this quickly proved to be too backward-incompatible. So, integer division `//` was introduced. 
+
+So now we have:
+| Division operators | Operation                    |
+|----------|------------------------------|
+| `/` `/=`       | float division (as now) |
+| `//` `//=`       | integer division |
+
+Integer division first casts both operands to int. 
+
+The idea came from Python, Lua. 
+
+I've also added support for hexadecimal int literals:
+                           
+- `0xFF`
+- `0xCafeBabe`
+                    
+Lastly, I've added support for underscores in number literals
+
+- `10_000_000`
+- `0x80_00_00_00_00_00_00_00`
+- `1_2.3_4`
 
 ## Overview of the field
 
+Gawk
+   
+Javascript
+
+Lua
+
 ## Implementation
+
+Conceptually, the main idea for this piece of work was to add bitwise operators support equivalent to the one of C: https://www.eecs.northwestern.edu/~wkliao/op-prec.htm
+
+I observed that current AWK existing operators precedence rules https://www.gnu.org/software/gawk/manual/html_node/Precedence.html roughly match the C precedence above.
+
+So generally it should be possible to insert the missing binary operators to match the C grouping/precedence.
 
 ### Challenges
 
-## Optimization
+### Optimization
 
 
