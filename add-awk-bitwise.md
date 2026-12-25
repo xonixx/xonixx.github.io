@@ -47,6 +47,43 @@ Here is the YouTube link I've sent to Ben (please turn down the volume a bit bef
 
 [![Bytebeat with AWK #2](https://img.youtube.com/vi/p2vtvzRQnGA/0.jpg)](https://www.youtube.com/watch?v=p2vtvzRQnGA)
 
+Let me show you yet another code example.
+
+```awk
+function showBits(v,   i, mask, res) {
+  mask = 0x80_00_00_00_00_00_00_00;
+
+  for (i = 0; i < 64; i++) {
+    if (i > 0)
+      if (i % 32 == 0)
+        res = res "┇"
+      else if (i % 8 == 0)
+        res = res "┆"
+    res = res ((v & mask) != 0 ? "1" : "0")
+    mask >>>= 1
+  }
+
+  return res
+}
+
+BEGIN {
+  printf "%25s : %s\n", "1234",                      showBits(1234)
+  printf "%25s : %s\n", "0x80_00_00_00_00_00_00_00", showBits(0x80_00_00_00_00_00_00_00)
+  printf "%25s : %s\n", "1<<63>>1",                  showBits(1<<63>>1)
+  printf "%25s : %s\n", "1<<63>>>1",                 showBits(1<<63>>>1)
+  printf "%25s : %s\n", "-1",                        showBits(-1)
+}
+```
+
+This produces output:
+```
+                     1234 : 00000000┆00000000┆00000000┆00000000┇00000000┆00000000┆00000100┆11010010
+0x80_00_00_00_00_00_00_00 : 10000000┆00000000┆00000000┆00000000┇00000000┆00000000┆00000000┆00000000
+                 1<<63>>1 : 11000000┆00000000┆00000000┆00000000┇00000000┆00000000┆00000000┆00000000
+                1<<63>>>1 : 01000000┆00000000┆00000000┆00000000┇00000000┆00000000┆00000000┆00000000
+                       -1 : 11111111┆11111111┆11111111┆11111111┇11111111┆11111111┆11111111┆11111111
+```
+
 ### What is implemented
       
 #### 1. Seamless int64 support          
@@ -107,11 +144,25 @@ The idea came from Python, Lua.
 
 ## Overview of the field
 
-Gawk
-   
-Javascript
+### JavaScript
 
-Lua
+From [link](https://www.w3schools.com/js/js_bitwise.asp):
+
+>JavaScript stores numbers as 64 bits floating point numbers, but all bitwise operations are performed on 32 bits binary numbers.
+> 
+>Before a bitwise operation is performed, JavaScript converts numbers to 32 bits signed integers.
+> 
+>After the bitwise operation is performed, the result is converted back to 64 bits JavaScript numbers.
+
+Obviously, JS numbers representation is the same as in AWK, so I could perfectly borrow the implementation approach. It proved to be working by the scale of the JS ecosystem. Somehow I didn't want to, because this gives me only `int32` whereas I wish for `int64`.
+
+Otherwise, JS implements the standard C semantics of bitwise operators.
+
+### GAWK
+
+The GAWK's approach to the question is beautifully described in https://www.gnu.org/software/gawk/manual/html_node/Bitwise-Functions.html.
+   
+### Lua
 
 ## Challenges
 
