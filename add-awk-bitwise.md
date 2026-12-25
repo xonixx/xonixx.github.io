@@ -113,6 +113,27 @@ Javascript
 
 Lua
 
+## Challenges
+
+Before starting the implementation I've envisioned quite a few challenges. You see, the [syntax of AWK is really ad-hoc](awk_tech_notes.md#about-awk-syntaxgrammar). I was afraid I can not simply fit the operators into the existing language without breaking something. Probably, there was a reason Gawk chose an approach with functions instead of operators, I thought.
+
+I did some prior analysis to try to identify where I will have problems.
+
+- `|` - bitwise OR
+  - Can clash with `print items | command`
+  - Can clash with `command | getline`
+- `^` - Is taken for exponentiation, plan to repurpose
+- `~` - unary bitwise negation
+  - Check how it plays with AWK's regex match operator `s ~ /regex/`
+  - the conflict is in parsing `a ~b` as concatenation of `a` and `~b` or as match `a ~ b`
+    - but this is the same conflict as in `a - b` as concatenation of `a` and `-b` or as subtraction `a - b` and this is solved, so probably, not a big deal.
+- `>>` - right shift
+  - we have a clash with AWK's print-to-file redirection `print items >> output-file`. But somehow this is not a problem for `>`.
+
+Later, when it came to integer division `//` I found yet another conflict: a clash with the empty regex literal. 
+               
+It appeared though, the major part of the items above didn't cause much trouble. This is because using the same token in different syntactic context automatically resolve a potential ambiguity.
+
 ## Implementation
 
 Conceptually, the main idea for this piece of work was to add bitwise operators support equivalent to the one of C: https://www.eecs.northwestern.edu/~wkliao/op-prec.htm
@@ -120,8 +141,6 @@ Conceptually, the main idea for this piece of work was to add bitwise operators 
 I observed that current AWK existing operators precedence rules https://www.gnu.org/software/gawk/manual/html_node/Precedence.html roughly match the C precedence above.
 
 So generally it should be possible to insert the missing binary operators to match the C grouping/precedence.
-
-### Challenges
 
 ### Optimization
 
