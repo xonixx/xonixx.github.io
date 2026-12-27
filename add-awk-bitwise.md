@@ -155,12 +155,51 @@ From [link](https://www.w3schools.com/js/js_bitwise.asp):
 >After the bitwise operation is performed, the result is converted back to 64 bits JavaScript numbers.
 
 Obviously, JS numbers representation is the same as in AWK, so I could perfectly borrow the implementation approach. It proved to be working by the scale of the JS ecosystem. Somehow I didn't want to, because this gives me only `int32` whereas I wish for `int64`.
+                                                     
+One peculiarity is that all shift operators only use the lowest 5 bits of the shift count (effectively, modulo 32). So `5 << 33` is the same as `5 << 1`. 
 
 Otherwise, JS implements the standard C semantics of bitwise operators.
 
 ### GAWK
 
 The GAWK's approach to the question is beautifully described in https://www.gnu.org/software/gawk/manual/html_node/Bitwise-Functions.html.
+ 
+First thing to note, GAWK supports a set of bitwise functions instead of operators.
+
+I would say GAWK bitwise semantics is at once better and worse, than the one of JS.
+
+Better:
+
+- It gives 53 bits ints precision (vs 32 for JS)
+
+Worse:
+
+- It doesn't support negatives
+- It allows you to do bitwise operations on numbers more than 2^53, but you can get unexpected results due to precision loss in double ↔ int conversions. Reminder: doubles can exactly represent every integer under 2^53, whereas only even ones in range 2^53 - 2^54, only multiples of 4 in the range 2^54 - 2^55 and so on. 
+
+Example of this inconsistency:
+```sh
+$ gawk 'BEGIN { print or(lshift(1, 54),4) }'
+18014398509481988 # GOOD
+
+$ gawk 'BEGIN { print or(lshift(1, 54),5) }'
+5                 # ???
+
+$ gawk 'BEGIN { print or(lshift(1, 54),8) }'
+18014398509481992 # GOOD
+```
+
+Compare to my implementation:
+```sh
+$ ./goawk 'BEGIN { print (1 << 54 | 4) }'
+18014398509481988 # GOOD
+
+$ ./goawk 'BEGIN { print (1 << 54 | 5) }'
+18014398509481989 # GOOD
+
+$ ./goawk 'BEGIN { print (1 << 54 | 8) }'
+18014398509481992 # GOOD
+```
    
 ### Lua
 
