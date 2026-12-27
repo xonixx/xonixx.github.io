@@ -132,15 +132,23 @@ Integer division first casts both operands to int.
 The idea came from Python, Lua. 
 
 #### 4. Hexadecimal int literals
+
+Similarly to JS, Java, Python, Go, etc.
                            
 - `0xFF`
 - `0xCafeBabe`
+
+Please note, hexadecimal fractions (ex.: `0x2.1p10`) are not supported, though. 
                     
 #### 5. Underscores in number literals
+    
+Similarly to JS, Java, Python, Go, etc.
 
 - `10_000_000`
 - `0x80_00_00_00_00_00_00_00`
 - `1_2.3_4`
+
+Please note, octal literals (ex.: `0644` or `0o644`) are not supported, though (at least, yet).
 
 ## Overview of the field
 
