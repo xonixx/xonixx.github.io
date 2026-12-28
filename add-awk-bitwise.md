@@ -107,7 +107,7 @@ Binary:
 
 \* `^` was repurposed from traditional AWK exponentiation for bit xor support. Instead, `**` is left as exponentiation operator. Reused the idea of Gawk here.
          
----
+<div style="border: 1px #ccc dotted; padding: 1px 20px; border-radius: 10px;background: #fafffa">
 
 ☝️ Let's remind a difference between `>>` and `>>>`
 
@@ -126,7 +126,7 @@ Example:
 
 Roughly speaking, `>>>` is needed when the language only has signed numeric type. Otherwise `>>` is enough to cover both function based on signed/unsigned type of operand. Therefore, I decided I need to add `>>>`, similarly to the Java. 
 
----
+</div>
 
 Unary:
 | Operator | Operation                    |
