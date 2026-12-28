@@ -51,7 +51,7 @@ Let me show you yet another code example.
 
 ```awk
 function showBits(v,   i, mask, res) {
-  mask = 0x80_00_00_00_00_00_00_00;
+  mask = 0x80_00_00_00_00_00_00_00
 
   for (i = 0; i < 64; i++) {
     if (i > 0)
@@ -107,7 +107,26 @@ Binary:
 
 \* `^` was repurposed from traditional AWK exponentiation for bit xor support. Instead, `**` is left as exponentiation operator. Reused the idea of Gawk here.
          
-**TODO** right vs unsigned right shift
+---
+
+☝️ Let's remind a difference between `>>` and `>>>`
+
+- `>>` **Arithmetic right shift** (aka **signed right shift**) - fills the vacated left bits with the original sign bit 
+- `>>>`	**Logical right shift** (aka **unsigned right shift**) - fills the vacated left bits with zeros
+
+The behavior difference of the two shifts only shows on negative numbers.
+
+Example:
+
+| Expression  | Binary representation                                                     | Result                |
+|-------------|---------------------------------------------------------------------------|-----------------------|
+| `-12`       | `11111111┆11111111┆11111111┆11111111┇11111111┆11111111┆11111111┆11110100` | `-12`                 |
+| `-12 >> 3`  | `11111111┆11111111┆11111111┆11111111┇11111111┆11111111┆11111111┆11111110` | `-2`                  |
+| `-12 >>> 3` | `00011111┆11111111┆11111111┆11111111┇11111111┆11111111┆11111111┆11111110` | `2305843009213693950` |
+
+Roughly speaking, `>>>` is needed when the language only has signed numeric type. Otherwise `>>` is enough to cover both function based on signed/unsigned type of operand. Therefore, I decided I need to add `>>>`, similarly to the Java. 
+
+---
 
 Unary:
 | Operator | Operation                    |
