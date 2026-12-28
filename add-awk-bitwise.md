@@ -124,7 +124,7 @@ Example:
 | `-12 >> 3`  | `11111111┆11111111┆11111111┆11111111┇11111111┆11111111┆11111111┆11111110` | `-2`                  |
 | `-12 >>> 3` | `00011111┆11111111┆11111111┆11111111┇11111111┆11111111┆11111111┆11111110` | `2305843009213693950` |
 
-Roughly speaking, `>>>` is needed when the language only has signed numeric type. Otherwise `>>` is enough to cover both function based on signed/unsigned type of operand. Therefore, I decided I need to add `>>>`, similarly to the Java. 
+Roughly speaking, `>>>` is needed when the language only has signed numeric type. Otherwise `>>` is enough to cover both roles based on signed/unsigned type of the operand. Therefore, I decided I need to add `>>>`, similarly to Java. 
 
 </div>
 
@@ -168,6 +168,24 @@ Similarly to JS, Java, Python, Go, etc.
 - `1_2.3_4`
 
 Please note, octal literals (ex.: `0644` or `0o644`) are not supported, though (at least, yet).
+
+Apparently, both hexadecimals and underscores are backward-incompatible changes, because they change how AWK parses the existing code. GoAWK has `-d` switch that outputs an approximation of the parsed AST. Compare how this parses now:
+```
+$ ./goawk -d 'BEGIN { print 0x10, 10_000 }'
+BEGIN {
+    print 16, 10000
+}
+```
+
+and how it parses in POSIX AWK:
+```
+$ goawk -d 'BEGIN { print 0x10, 10_000 }'
+BEGIN {
+    print 0 x10, 10 _000
+}
+```
+
+(`0x10` is the string concatenation of `0` and the variable `x10`, and `10_000` is a concatenation of `10` and the variable `_000`)  
 
 ## Overview of the field
 
@@ -230,6 +248,8 @@ $ ./goawk 'BEGIN { print (1 << 54 | 8) }'
    
 ### Lua
 
+In the recent versions Lua uses the very same idea for the numeric type to have two underlying representations (float + int). I'm almost certain that my design decision here has been affected by the one of Lua. 
+
 ## Challenges
 
 Before starting the implementation I've envisioned quite a few challenges. You see, the [syntax of AWK is really ad-hoc](awk_tech_notes.md#about-awk-syntaxgrammar). I was afraid I can not simply fit the operators into the existing language without breaking something. Probably, there was a reason Gawk chose an approach with functions instead of operators, I thought.
@@ -258,6 +278,19 @@ Conceptually, the main idea for this piece of work was to add bitwise operators 
 I observed that current AWK existing operators precedence rules https://www.gnu.org/software/gawk/manual/html_node/Precedence.html roughly match the C precedence above.
 
 So generally it should be possible to insert the missing binary operators to match the C grouping/precedence.
+
+To better understand what will follow I advise first to read two writings by Ben Hoyt on GoAWK architecture:
+- [GoAWK, an AWK interpreter written in Go](https://benhoyt.com/writings/goawk/)
+- [Optimizing GoAWK with a bytecode compiler and virtual machine](https://benhoyt.com/writings/goawk-compiler-vm/)
+
+Let's remind real quick. The execution in GoAWK roughly consists of the following steps
+
+1. Lexing
+2. Parsing to AST
+3. Compiling AST to bytecode
+4. Executing the bytecode on the VM
+
+In my change I needed to make changes at each step.
 
 ### Optimization
 
