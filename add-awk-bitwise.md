@@ -291,7 +291,43 @@ Let's remind real quick. The execution in GoAWK roughly consists of the followin
 4. Executing the bytecode on the VM
 
 In my change I needed to make changes at each step.
+         
+Overall the diff that show the essence of the changes (not includes optimization) is https://github.com/xonixx/goawk/compare/master...9ca15c50d7 
 
-### Optimization
+### Lexer
+
+Previously both `1.23` and `123` produced a `NUMBER` token. Now `1.23` keeps to be `NUMBER`, however `123` is lexed as a new token `INT`.
+
+Also, the following new tokens are added: 
+
+| token | represents | duplicates token |
+| --- | --- | --- |
+| `BIT_AND` | `&` | |
+| `BIT_AND_ASSIGN` | `&=` | |
+| `BIT_XOR` | `^` | |
+| `BIT_XOR_ASSIGN` | `^=` | |
+| `BIT_LSHIFT` | `<<` | |
+| `BIT_LSHIFT_ASSIGN` | `<<=` | |
+| `BIT_OR_ASSIGN` | `\|=` | |
+| `BIT_RSHIFT_ASSIGN` | `>>=` | |
+| `BIT_RSHIFT_UNSIGNED` | `>>>` | |
+| `BIT_RSHIFT_UNSIGNED_ASSIGN` | `>>>=` | |
+| `DIV_INT` | `//` | |
+| `DIV_INT_ASSIGN` | `//=` | |
+| `BIT_OR` | `\|` | `PIPE` |
+| `BIT_NOT` | `~` | `MATCH` |
+| `BIT_RSHIFT` | `>>` | `APPEND` |
+         
+Since `^`, `^=` were repurposed from exponentiation to xor, the following tokens were changed:
+
+| token | now represents |
+| --- | --- |
+| `POW` | `**` |
+| `POW_ASSIGN` | `**=` |
+
+Also, the lexing logic was adjusted to cover lexing hexadecimals and numbers with underscores. In both cases I tried to be consistent with the lexing rules in Go/Java.  
+## Optimization
+
+TODO PeekToken why need?
 
 
